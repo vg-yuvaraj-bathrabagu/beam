@@ -1,0 +1,15 @@
+{
+  "contact_email": "ssp@dexwox.com",
+  "contact_address": "Dexwox Innovations, Chennai, India",
+  "version": "1.0",
+  "identifiers": [{ "name": "TAG-ID", "value": "dexdooh" }],
+  "sellers": [
+    {
+      "seller_id": "pickadspace",
+      "name": "PickAdSpace",
+      "domain": "pickadspace.com",
+      "seller_type": "PUBLISHER",
+      "is_confidential": 0
+    }
+  ]
+}

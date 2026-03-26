@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { InputJsonValue } from '@prisma/client/runtime/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -12,7 +13,7 @@ export class AnalyticsService {
     floorCurrency: string;
     impressionMultiplier: number;
     venueType?: string;
-    requestPayload: any;
+    requestPayload: InputJsonValue;
   }) {
     return this.prisma.bidRequest.create({ data });
   }

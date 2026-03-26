@@ -32,7 +32,7 @@ export class BidSwitchClient {
         }),
       );
       return response.data;
-    } catch (error: any) {
+    } catch {
       return { id: request.id, seatbid: [] };
     }
   }

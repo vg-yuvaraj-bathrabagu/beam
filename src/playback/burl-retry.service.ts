@@ -6,6 +6,18 @@ import { firstValueFrom } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { PlaybackService } from './playback.service';
 
+function extractHttpStatus(error: unknown): number | null {
+  if (!(error instanceof Object) || !('response' in error)) return null;
+  const { response } = error as { response: unknown };
+  if (!(response instanceof Object) || !('status' in response)) return null;
+  const { status } = response as { status: unknown };
+  return typeof status === 'number' ? status : null;
+}
+
+function extractErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Unknown error';
+}
+
 @Injectable()
 export class BurlRetryService {
   constructor(
@@ -66,9 +78,9 @@ export class BurlRetryService {
             attemptedAt: new Date(),
           },
         });
-      } catch (error: any) {
-        const httpStatus = error?.response?.status ?? null;
-        const errorMessage = error?.message ?? 'Unknown error';
+      } catch (error: unknown) {
+        const httpStatus = extractHttpStatus(error);
+        const errorMessage = extractErrorMessage(error);
         const isExhausted = attemptNumber >= maxRetries;
         const newStatus = isExhausted ? 'burl_exhausted' : 'burl_failed';
 
