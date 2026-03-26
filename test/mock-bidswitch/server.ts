@@ -179,10 +179,20 @@ app.post('/openrtb2', async (req: Request, res: Response) => {
       break;
     case 'random': {
       const pick = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
-      // Recurse with the picked scenario via header override
-      req.headers['x-mock-scenario'] = pick;
-      app.handle(req, res);
-      return;
+      if (pick === 'timeout') {
+        setTimeout(() => res.json({ id: body.id, seatbid: [] }), 5000);
+        return;
+      }
+      if (pick === 'error-500') {
+        res.status(500).json({ error: 'Random scenario: internal error' });
+        return;
+      }
+      const fixtureMap: Record<string, string> = {
+        'happy': 'bid-success', 'multi-bid': 'bid-multiple',
+        'below-floor': 'bid-below-floor', 'no-bid': 'no-bid', 'macros': 'macros',
+      };
+      fixtureName = fixtureMap[pick] || 'bid-success';
+      break;
     }
     case 'happy':
     default:
