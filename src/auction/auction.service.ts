@@ -31,7 +31,7 @@ export class AuctionService {
         floorCurrency: request.imp[0].bidfloorcur,
         impressionMultiplier: request.imp[0].qty.multiplier,
         venueType: request.dooh.venuetype?.[0],
-        requestPayload: request as any,
+        requestPayload: JSON.parse(JSON.stringify(request)),
       },
     });
 
@@ -96,9 +96,9 @@ export class AuctionService {
 
   private enrichRequest(request: BidRequest): void {
     // Add schain
-    const asi = this.configService.get<string>('schain.asi');
-    const sid = this.configService.get<string>('schain.sid');
-    const hp = this.configService.get<number>('schain.hp');
+    const asi = this.configService.get<string>('schain.asi') ?? 'dexwox.com';
+    const sid = this.configService.get<string>('schain.sid') ?? 'dexdooh';
+    const hp = this.configService.get<number>('schain.hp') ?? 1;
 
     request.source = {
       ...request.source,
@@ -107,9 +107,9 @@ export class AuctionService {
         ver: '1.0',
         nodes: [
           {
-            asi: asi!,
-            sid: sid!,
-            hp: hp!,
+            asi,
+            sid,
+            hp,
             rid: request.id,
           },
         ],
