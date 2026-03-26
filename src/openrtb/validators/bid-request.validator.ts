@@ -8,6 +8,7 @@ import {
   Min,
   Equals,
   IsNotEmpty,
+  IsDefined,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -145,6 +146,7 @@ export class BidRequestDto {
   @Type(() => ImpDto)
   imp: ImpDto[];
 
+  @IsDefined({ message: 'dooh object is required for DOOH bid requests' })
   @ValidateNested()
   @Type(() => DOOHDto)
   dooh: DOOHDto;
