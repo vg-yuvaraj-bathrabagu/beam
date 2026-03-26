@@ -1,0 +1,14 @@
+services:
+  app:
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - BIDSWITCH_ENDPOINT=https://ssp.bidswitch.com/openrtb2
+      - BIDSWITCH_SEAT_ID=${BIDSWITCH_SEAT_ID}
+      - LOG_LEVEL=info
+      - NODE_ENV=production
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mock-bidswitch:
+    profiles: ["dev-only"]
