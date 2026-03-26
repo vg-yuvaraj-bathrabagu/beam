@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -10,4 +5,137 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+model Screen {
+  id        String   @id
+  name      String
+  venueType String[] @map("venue_type")
+  lat       Decimal  @db.Decimal(10, 6)
+  lon       Decimal  @db.Decimal(10, 6)
+  city      String?
+  state     String?
+  width     Int
+  height    Int
+  ownerId   String?  @map("owner_id")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  bidRequests    BidRequest[]
+  playbackEvents PlaybackEvent[]
+  settlements    Settlement[]
+
+  @@map("screens")
+}
+
+model BidRequest {
+  id                    String   @id @default(uuid()) @db.Uuid
+  screenId              String   @map("screen_id")
+  floorPrice            Decimal  @map("floor_price") @db.Decimal(10, 4)
+  floorCurrency         String   @default("USD") @map("floor_currency") @db.VarChar(3)
+  impressionMultiplier  Decimal  @map("impression_multiplier") @db.Decimal(6, 2)
+  venueType             String?  @map("venue_type")
+  requestPayload        Json     @map("request_payload")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  screen        Screen         @relation(fields: [screenId], references: [id])
+  bidResponses  BidResponse[]
+  auctionResult AuctionResult?
+
+  @@index([screenId, createdAt])
+  @@index([createdAt])
+  @@map("bid_requests")
+}
+
+model BidResponse {
+  id          String   @id @default(uuid()) @db.Uuid
+  requestId   String   @map("request_id") @db.Uuid
+  bidder      String
+  bidPrice    Decimal  @map("bid_price") @db.Decimal(10, 4)
+  currency    String   @default("USD") @db.VarChar(3)
+  creativeId  String?  @map("creative_id")
+  creativeUrl String?  @map("creative_url")
+  dealId      String?  @map("deal_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  request       BidRequest     @relation(fields: [requestId], references: [id])
+  auctionResult AuctionResult?
+
+  @@map("bid_responses")
+}
+
+model AuctionResult {
+  id            String    @id @default(uuid()) @db.Uuid
+  requestId     String    @unique @map("request_id") @db.Uuid
+  winningBidId  String?   @unique @map("winning_bid_id") @db.Uuid
+  clearingPrice Decimal?  @map("clearing_price") @db.Decimal(10, 4)
+  currency      String    @default("USD") @db.VarChar(3)
+  creativeUrl   String?   @map("creative_url")
+  nurl          String?
+  burl          String?
+  nurlFiredAt   DateTime? @map("nurl_fired_at")
+  status        String    @default("won")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  request        BidRequest     @relation(fields: [requestId], references: [id])
+  winningBid     BidResponse?   @relation(fields: [winningBidId], references: [id])
+  playbackEvents PlaybackEvent[]
+
+  @@index([createdAt])
+  @@map("auction_results")
+}
+
+model PlaybackEvent {
+  id                   String    @id @default(uuid()) @db.Uuid
+  auctionResultId      String    @map("auction_result_id") @db.Uuid
+  screenId             String    @map("screen_id")
+  playedAt             DateTime  @map("played_at")
+  durationSeconds      Int?      @map("duration_seconds")
+  impressionMultiplier Decimal   @map("impression_multiplier") @db.Decimal(6, 2)
+  burlFiredAt          DateTime? @map("burl_fired_at")
+  burlRetryCount       Int       @default(0) @map("burl_retry_count")
+  status               String    @default("confirmed")
+  createdAt            DateTime  @default(now()) @map("created_at")
+
+  auctionResult AuctionResult @relation(fields: [auctionResultId], references: [id])
+  screen        Screen        @relation(fields: [screenId], references: [id])
+
+  @@index([screenId, playedAt])
+  @@map("playback_events")
+}
+
+model BurlRetryLog {
+  id               String   @id @default(uuid()) @db.Uuid
+  playbackEventId  String   @map("playback_event_id") @db.Uuid
+  attemptNumber    Int      @map("attempt_number")
+  httpStatus       Int?     @map("http_status")
+  errorMessage     String?  @map("error_message")
+  attemptedAt      DateTime @default(now()) @map("attempted_at")
+
+  @@index([playbackEventId])
+  @@map("burl_retry_logs")
+}
+
+model Settlement {
+  id                    String   @id @default(uuid()) @db.Uuid
+  periodStart           DateTime @map("period_start") @db.Date
+  periodEnd             DateTime @map("period_end") @db.Date
+  screenId              String   @map("screen_id")
+  totalImpressions      Int      @map("total_impressions")
+  totalRevenueUsd       Decimal  @map("total_revenue_usd") @db.Decimal(12, 4)
+  totalRevenueInr       Decimal  @map("total_revenue_inr") @db.Decimal(12, 4)
+  exchangeRate          Decimal  @map("exchange_rate") @db.Decimal(10, 4)
+  exchangeRateDate      DateTime @map("exchange_rate_date") @db.Date
+  currency              String   @default("USD") @db.VarChar(3)
+  bidswitchFee          Decimal  @map("bidswitch_fee") @db.Decimal(12, 4)
+  dexwoxFee             Decimal  @map("dexwox_fee") @db.Decimal(12, 4)
+  pickadspacePayout     Decimal  @map("pickadspace_payout") @db.Decimal(12, 4)
+  reconciliationStatus  String   @default("pending") @map("reconciliation_status")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  screen Screen @relation(fields: [screenId], references: [id])
+
+  @@unique([periodStart, periodEnd, screenId])
+  @@index([periodStart, periodEnd])
+  @@map("settlements")
 }

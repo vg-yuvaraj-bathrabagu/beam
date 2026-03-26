@@ -1,0 +1,7 @@
+{
+  "seatbid": [{
+    "bid": [{ "id": "low-bid", "impid": "imp-1", "price": 0.10, "adm": "https://cdn.example.com/low.mp4", "w": 1920, "h": 1080, "mtype": 1 }],
+    "seat": "cheap-dsp"
+  }],
+  "cur": "USD"
+}

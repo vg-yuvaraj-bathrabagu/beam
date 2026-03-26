@@ -14,8 +14,8 @@ export class BidSwitchClient {
     private readonly httpService: HttpService,
     private readonly configService: ConfigService,
   ) {
-    this.endpoint = this.configService.get<string>('bidswitch.endpoint');
-    this.timeoutBuffer = this.configService.get<number>('bidswitch.timeoutBufferMs');
+    this.endpoint = this.configService.get<string>('bidswitch.endpoint', { infer: true }) ?? 'http://localhost:3001/openrtb2';
+    this.timeoutBuffer = this.configService.get<number>('bidswitch.timeoutBufferMs', { infer: true }) ?? 200;
   }
 
   async sendBidRequest(request: BidRequest): Promise<BidResponse> {

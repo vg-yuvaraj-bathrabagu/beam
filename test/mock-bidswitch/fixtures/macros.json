@@ -1,0 +1,17 @@
+{
+  "seatbid": [{
+    "bid": [{
+      "id": "macro-bid",
+      "impid": "imp-1",
+      "price": 3.00,
+      "adm": "https://cdn.example.com/macro-creative.mp4",
+      "nurl": "http://mock-bidswitch:3001/mock/nurl?auction_id=${AUCTION_ID}&price=${AUCTION_PRICE}",
+      "burl": "http://mock-bidswitch:3001/mock/burl?auction_id=${AUCTION_ID}&price=${AUCTION_PRICE}&mult=${AUCTION_MULTIPLIER}",
+      "w": 1920,
+      "h": 1080,
+      "mtype": 1
+    }],
+    "seat": "macro-dsp"
+  }],
+  "cur": "USD"
+}

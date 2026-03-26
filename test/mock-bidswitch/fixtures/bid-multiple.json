@@ -1,0 +1,17 @@
+{
+  "seatbid": [
+    {
+      "bid": [{ "id": "bid-dsp1", "impid": "imp-1", "price": 2.50, "adm": "https://cdn.example.com/c1.mp4", "nurl": "http://mock-bidswitch:3001/mock/nurl?id=1", "burl": "http://mock-bidswitch:3001/mock/burl?price=${AUCTION_PRICE}&mult=${AUCTION_MULTIPLIER}", "w": 1920, "h": 1080, "mtype": 1 }],
+      "seat": "dsp-alpha"
+    },
+    {
+      "bid": [{ "id": "bid-dsp2", "impid": "imp-1", "price": 3.75, "adm": "https://cdn.example.com/c2.mp4", "nurl": "http://mock-bidswitch:3001/mock/nurl?id=2", "burl": "http://mock-bidswitch:3001/mock/burl?price=${AUCTION_PRICE}&mult=${AUCTION_MULTIPLIER}", "w": 1920, "h": 1080, "mtype": 1 }],
+      "seat": "dsp-beta"
+    },
+    {
+      "bid": [{ "id": "bid-dsp3", "impid": "imp-1", "price": 1.80, "adm": "https://cdn.example.com/c3.mp4", "nurl": "http://mock-bidswitch:3001/mock/nurl?id=3", "burl": "http://mock-bidswitch:3001/mock/burl?price=${AUCTION_PRICE}&mult=${AUCTION_MULTIPLIER}", "w": 1920, "h": 1080, "mtype": 1 }],
+      "seat": "dsp-gamma"
+    }
+  ],
+  "cur": "USD"
+}
